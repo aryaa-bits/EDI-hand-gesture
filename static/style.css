@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #F6F5F1; color: #1C1C1A; font: 15px/1.5 "Segoe UI", Inter, system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif; margin: 0 0 8px; }
+h1 { font-size: 40px; line-height: 1.1; }
+h2 { font-size: 28px; }
+a { color: #0F766E; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+main.wrap { padding-top: 28px; padding-bottom: 56px; }
+.top { background: #fff; border-bottom: 1px solid #E4E2DA; }
+.top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: #1C1C1A; text-decoration: none; }
+.logo { width: 32px; height: 32px; border-radius: 9px; background: #0F766E; display: inline-block; }
+.chip { font-size: 12px; font-weight: 400; color: #5E5C55; border: 1px solid #E4E2DA; border-radius: 99px; padding: 2px 8px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px; color: #3A3934; text-decoration: none; font-weight: 500; font-size: 14px; }
+nav a.on { background: #0F766E; color: #fff; }
+.muted { color: #5E5C55; }
+.row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.grow { flex: 1 1 420px; min-width: 0; }
+.side { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.card { background: #fff; border: 1px solid #E4E2DA; border-radius: 18px; padding: 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 32px; }
+.cam { width: 100%; border-radius: 18px; background: #1E2422; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D6D3C8; background: #fff; color: #3A3934; font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.btn.primary { background: #0F766E; border-color: #0F766E; color: #fff; font-weight: 600; }
+.btn.red { background: #DC2626; border-color: #DC2626; color: #fff; font-weight: 600; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.gloss { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
+.gloss span { padding: 6px 10px; border-radius: 8px; background: #E6F2F0; color: #0B5550; font-weight: 700; }
+.gloss span.spell { background: #FFF7ED; color: #7C4A12; }
+.gloss span.now { background: #0F766E; color: #fff; }
+.big { font-size: 26px; font-weight: 600; line-height: 1.25; min-height: 34px; }
+.huge { font-size: 56px; font-weight: 700; color: #0F766E; line-height: 1.1; }
+.ask { background: #FFF7ED; border: 1.5px solid #F59E0B; border-radius: 16px; padding: 18px 20px; margin-top: 16px; }
+.ask .btn { min-width: 110px; min-height: 52px; font-size: 20px; font-weight: 700; border-color: #B45309; color: #78350F; }
+.note { font-size: 13px; color: #5E5C55; }
+.ok { color: #15803D; font-weight: 600; }
+.bad { color: #B91C1C; font-weight: 600; }
+.signlist { display: flex; flex-direction: column; gap: 4px; max-height: 560px; overflow-y: auto; }
+.signlist h3 { font-size: 13px; color: #5E5C55; margin: 10px 0 2px; text-transform: uppercase; letter-spacing: .05em; }
+.sign { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: 10px; border: 1px solid #E4E2DA; background: #fff; font: inherit; cursor: pointer; text-align: left; }
+.sign.sel { border-color: #0F766E; background: #E6F2F0; }
+.sign b { width: 96px; }
+.bar { flex: 1; height: 8px; background: #ECEAE3; border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #0F766E; }
+.count { width: 48px; text-align: right; font-size: 13px; color: #5E5C55; }
+input[type=text] { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #D6D3C8; font: inherit; font-size: 16px; }
+.clipbox { width: 100%; aspect-ratio: 4 / 3; background: #111614; border-radius: 12px; object-fit: contain; display: block; }

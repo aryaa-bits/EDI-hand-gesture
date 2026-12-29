@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignConnect · {% block title %}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>SignConnect <span class="chip">ISL</span></a>
+    <nav aria-label="Main">
+      <a href="/" class="{{ 'on' if page == 'home' }}">Home</a>
+      <a href="{{ portal }}" target="_blank" rel="noopener">Learn ISL ↗</a>
+      <a href="/practice" class="{{ 'on' if page == 'practice' }}">Practise</a>
+      <a href="/text" class="{{ 'on' if page == 'text' }}">Text / speech to sign</a>
+      <a href="/record" class="{{ 'on' if page == 'record' }}">Record signs</a>
+      <a href="/quiz" class="{{ 'on' if page == 'quiz' }}">Fun tests</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<script>
+async function api(url, body) {
+  const opts = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  const r = await fetch(url, opts);
+  return r.json();
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

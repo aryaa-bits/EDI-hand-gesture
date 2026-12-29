@@ -1,0 +1,9 @@
+flask
+opencv-python
+mediapipe
+numpy
+scikit-learn
+joblib
+pyttsx3
+vosk
+sounddevice

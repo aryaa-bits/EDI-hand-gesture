@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Fun tests{% endblock %}
+{% block content %}
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px">
+  <div><h2>Fun tests</h2><p class="muted" style="margin:0">A sign appears. Sign it to the webcam. Hold it until it turns green.</p></div>
+  <div class="btns"><span class="btn">Score <b id="score" style="margin-left:6px">0</b></span><span class="btn">Streak <b id="streak" style="margin-left:6px">0</b></span><span class="btn">Time <b id="time" style="margin-left:6px">60</b></span></div>
+</div>
+<div class="row">
+  <div class="card" style="flex:1 1 340px;min-width:0">
+    <div class="note">Sign this</div>
+    <div class="huge" id="target">—</div>
+    <p id="result" class="note" style="min-height:24px"></p>
+    <div class="btns">
+      <button class="btn primary" onclick="start()">Start 60-second round</button>
+      <button class="btn" onclick="next(true)">Skip</button>
+    </div>
+    <p class="note" style="margin-top:16px">Forgot a sign? <a href="{{ portal }}" target="_blank" rel="noopener">See it on the ISL portal ↗</a></p>
+  </div>
+  <div class="grow"><img class="cam" src="/video_feed" alt="Live webcam"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let target = null, seen = 0, score = 0, streak = 0, left = 60, clock = null, running = false;
+async function next(skipped) {
+  if (skipped) { streak = 0; show(); }
+  const r = await api('/api/quiz/next');
+  if (!r.ok) { document.getElementById('result').textContent = r.message; return; }
+  target = r.sign; document.getElementById('target').textContent = target;
+  document.getElementById('result').textContent = '';
+  seen = (await api('/api/state')).commits;
+}
+function show() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('time').textContent = left;
+}
+function start() {
+  score = 0; streak = 0; left = 60; running = true; show(); next();
+  clearInterval(clock);
+  clock = setInterval(() => { left--; show(); if (left <= 0) { clearInterval(clock); running = false; target = null;
+    document.getElementById('target').textContent = 'Done!';
+    document.getElementById('result').textContent = `Final score ${score}.`; } }, 1000);
+}
+setInterval(async () => {
+  if (!target) return;
+  const s = await api('/api/state');
+  if (s.commits > seen) {
+    seen = s.commits;
+    const r = document.getElementById('result');
+    if (s.last_sign === target) { score += 10; streak++; r.innerHTML = `<span class="ok">Correct: ${target}! +10</span>`; show(); setTimeout(() => next(), 900); }
+    else { streak = 0; r.innerHTML = `<span class="bad">That looked like ${s.last_sign}. Try again.</span>`; show(); }
+  }
+}, 400);
+next();
+</script>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Record signs{% endblock %}
+{% block content %}
+<h2>Record signs (your ISL dataset)</h2>
+<p class="muted" style="max-width:780px">The recogniser only knows the ISL signs recorded here. Check each sign on <a href="{{ portal }}" target="_blank" rel="noopener">indiansignlanguage.org</a> first, then record it about {{ target }} times: hold the pose for letters and numbers, sign the whole movement for words. Signs with fewer than {{ min_takes }} takes are left out of training.</p>
+<div class="row">
+  <div class="card" style="flex:1 1 340px;min-width:0">
+    <div class="signlist" id="list">
+      {% for title, signs in groups.items() %}
+        <h3>{{ title }}</h3>
+        {% for s in signs %}
+        <button class="sign" data-sign="{{ s }}" onclick="pick('{{ s }}')"><b>{{ s }}</b><span class="bar"><i style="width:0%"></i></span><span class="count">0/{{ target }}</span></button>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+  <div class="grow" style="flex:1 1 480px">
+    <img class="cam" src="/video_feed" alt="Live webcam">
+    <div style="font-size:18px;font-weight:600;margin:12px 0 8px">Selected: <span id="sel">A</span></div>
+    <div class="btns">
+      <button class="btn red" id="recBtn" onclick="record()">Record take (3-2-1)</button>
+      <button class="btn" onclick="delLast()">Delete last take</button>
+      <label class="btn">Import video files<input type="file" accept="video/*" multiple hidden onchange="upload(this)"></label>
+      <a class="btn" href="{{ portal }}" target="_blank" rel="noopener">Check on ISL portal ↗</a>
+    </div>
+    <p id="msg" class="note"></p>
+    <div class="card" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+      <div><div style="font-weight:600">Train the recogniser</div><div class="note" id="trainMsg">Press after recording. Training takes a few seconds to a minute.</div></div>
+      <button class="btn primary" id="trainBtn" onclick="train()">Train now</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let selected = 'A', target = {{ target }};
+function pick(s) {
+  selected = s; document.getElementById('sel').textContent = s;
+  document.querySelectorAll('.sign').forEach(b => b.classList.toggle('sel', b.dataset.sign === s));
+}
+async function refresh() {
+  const r = await api('/api/signs');
+  document.querySelectorAll('.sign').forEach(b => {
+    const c = r.counts[b.dataset.sign] || 0;
+    b.querySelector('i').style.width = Math.min(100, c / target * 100) + '%';
+    b.querySelector('.count').textContent = c + '/' + target;
+  });
+  const t = r.training;
+  const btn = document.getElementById('trainBtn'); btn.disabled = t.running;
+  const m = document.getElementById('trainMsg');
+  if (t.running) m.textContent = 'Training...';
+  else if (t.result) {
+    const res = t.result;
+    m.innerHTML = res.ok
+      ? `<span class="ok">Trained on ${res.signs.length} signs (${res.takes} takes).</span> ` +
+        (res.accuracy !== null ? `Accuracy on takes it had not seen: ${Math.round(res.accuracy * 100)}%. ` : '') +
+        (res.skipped.length ? `Left out (too few takes): ${res.skipped.join(', ')}.` : '')
+      : `<span class="bad">${res.message}</span>`;
+  }
+}
+async function record() {
+  const r = await api('/api/record', {sign: selected});
+  if (!r.ok) { document.getElementById('msg').textContent = 'Already recording.'; return; }
+  document.getElementById('recBtn').disabled = true;
+  const poll = setInterval(async () => {
+    const s = await api('/api/state');
+    const m = document.getElementById('msg');
+    if (s.recording) {
+      m.textContent = s.recording.phase === 'countdown' ? `Get ready... ${s.recording.seconds_left}` : 'Recording... sign now';
+    } else {
+      clearInterval(poll); document.getElementById('recBtn').disabled = false;
+      if (s.last_record) m.innerHTML = `<span class="${s.last_record.ok ? 'ok' : 'bad'}">${s.last_record.message}</span>`;
+      refresh();
+    }
+  }, 250);
+}
+async function delLast() { await api('/api/delete_last', {sign: selected}); refresh(); }
+async function upload(input) {
+  const fd = new FormData(); fd.append('sign', selected);
+  [...input.files].forEach(f => fd.append('videos', f));
+  document.getElementById('msg').textContent = 'Importing videos...';
+  const r = await (await fetch('/api/upload', {method: 'POST', body: fd})).json();
+  document.getElementById('msg').textContent = r.message; input.value = ''; refresh();
+}
+async function train() { await api('/api/train', {}); refresh(); const t = setInterval(async () => { await refresh(); if (!document.getElementById('trainBtn').disabled) clearInterval(t); }, 1000); }
+pick('A'); refresh();
+</script>
+{% endblock %}

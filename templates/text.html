@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Text / speech to sign{% endblock %}
+{% block content %}
+<h2>Text or speech to sign</h2>
+<p class="muted">For hearing people replying to a Deaf person. The sentence is put into ISL order, then your recorded clip of each sign plays. Words with no clip are finger-spelled with your letter clips.</p>
+<div class="row">
+  <div class="grow card">
+    <label for="txt" style="font-weight:600">Type a sentence</label>
+    <input type="text" id="txt" value="I am going to school" style="margin-top:8px">
+    <div class="btns" style="margin-top:10px">
+      <button class="btn primary" onclick="convert()">Show in ISL</button>
+      <button class="btn red" id="mic" onclick="listen()">Speak (5 s)</button>
+      <label class="btn">Upload .wav<input type="file" accept=".wav,audio/wav" hidden onchange="upload(this)"></label>
+    </div>
+    <p class="note" id="sttMsg"></p>
+    <div class="note" style="margin-top:14px">ISL order</div>
+    <div class="gloss" id="gloss"></div>
+  </div>
+  <div class="grow card" style="background:#1E2422;border:none">
+    <img class="clipbox" id="clip" alt="Your recorded clip of the current sign">
+    <div style="color:#fff;font-size:20px;font-weight:700;margin-top:10px">Now playing: <span id="now">—</span></div>
+    <button class="btn" style="margin-top:10px" onclick="play()">Play again</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let items = [], timer = null;
+async function convert() {
+  const r = await api('/api/to_sign', {text: document.getElementById('txt').value});
+  items = r.items; play();
+}
+function drawGloss(active) {
+  const g = document.getElementById('gloss'); g.innerHTML = '';
+  items.forEach((it, i) => {
+    const e = document.createElement('span');
+    e.textContent = it.word + (it.spelled ? ' · spelled' : '');
+    e.className = i === active ? 'now' : (it.spelled ? 'spell' : '');
+    g.appendChild(e);
+  });
+}
+function play() {
+  clearTimeout(timer);
+  const queue = [];
+  items.forEach((it, i) => it.clips.forEach(c => queue.push([i, c])));
+  let k = 0;
+  const step = () => {
+    if (k >= queue.length) { drawGloss(-1); return; }
+    const [i, c] = queue[k++];
+    drawGloss(i);
+    document.getElementById('now').textContent = items[i].spelled ? items[i].word + ' (' + c + ')' : c;
+    document.getElementById('clip').src = '/clip/' + encodeURIComponent(c) + '?t=' + Date.now();
+    timer = setTimeout(step, items[i].spelled ? 1600 : 2400);
+  };
+  step();
+}
+async function listen() {
+  const m = document.getElementById('sttMsg'); m.textContent = 'Listening for 5 seconds...';
+  const r = await api('/api/listen', {seconds: 5});
+  handle(r);
+}
+async function upload(input) {
+  const fd = new FormData(); fd.append('audio', input.files[0]);
+  document.getElementById('sttMsg').textContent = 'Reading the audio...';
+  handle(await (await fetch('/api/transcribe', {method: 'POST', body: fd})).json());
+}
+function handle(r) {
+  const m = document.getElementById('sttMsg');
+  if (!r.ok) { m.textContent = r.message; return; }
+  m.textContent = 'Heard: “' + r.text + '”';
+  document.getElementById('txt').value = r.text; convert();
+}
+convert();
+</script>
+{% endblock %}

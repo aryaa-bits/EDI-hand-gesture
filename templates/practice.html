@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Practise{% endblock %}
+{% block content %}
+<h2>Practise: sign → sentence → speech</h2>
+<p class="muted">Hold each sign steady for about a second. Drop your hands between two identical signs. Letters you sign in a row are joined into one finger-spelled word.</p>
+<div class="row">
+  <div class="grow">
+    <img class="cam" src="/video_feed" alt="Live webcam with tracked hands and arms">
+    <p class="note" id="status"></p>
+    <div class="ask" id="ask" hidden>
+      <div style="font-weight:600;color:#78350F">Not sure about this one. Which did you mean?</div>
+      <div class="note" style="color:#7C4A12;margin:4px 0 12px">Your answer is saved with this hand shape, so next time it is read your way.</div>
+      <div class="btns" id="askBtns"></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <div class="note">Now seeing</div>
+      <div class="huge" id="live">—</div>
+      <div class="note" id="liveMsg"></div>
+    </div>
+    <div class="card">
+      <div class="note">Signs recognised (ISL order)</div>
+      <div class="gloss" id="gloss"></div>
+      <div class="note" style="margin-top:14px">Correct English sentence</div>
+      <div class="big" id="english">—</div>
+      <div class="btns" style="margin-top:14px">
+        <button class="btn primary" onclick="act('speak')">Speak</button>
+        <button class="btn" onclick="act('space')">End word</button>
+        <button class="btn" onclick="act('undo')">Undo</button>
+        <button class="btn" onclick="act('clear')">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let shownPending = null;
+function render(s) {
+  document.getElementById('status').textContent = s.error ? s.error : (s.model_ready ? '' : 'No trained model yet: record signs and press Train on the Record signs page.');
+  const top = s.live.top || [];
+  document.getElementById('live').textContent = top.length ? top[0][0] : '—';
+  document.getElementById('liveMsg').textContent = s.live.message || '';
+  const gloss = document.getElementById('gloss');
+  gloss.innerHTML = '';
+  s.gloss.forEach(w => { const e = document.createElement('span'); e.textContent = w; gloss.appendChild(e); });
+  document.getElementById('english').textContent = s.english || '—';
+  const ask = document.getElementById('ask');
+  const key = s.pending ? s.pending.join('|') : null;
+  if (key !== shownPending) {
+    shownPending = key;
+    ask.hidden = !s.pending;
+    const box = document.getElementById('askBtns');
+    box.innerHTML = '';
+    (s.pending || []).forEach(opt => {
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = opt;
+      b.onclick = () => api('/api/answer', {sign: opt}); box.appendChild(b);
+    });
+    if (s.pending) {
+      const n = document.createElement('button'); n.className = 'btn'; n.style.fontSize = '15px';
+      n.textContent = 'Neither'; n.onclick = () => api('/api/answer', {sign: null}); box.appendChild(n);
+    }
+  }
+}
+async function act(a) { render(Object.assign(await api('/api/state'), await api('/api/sentence/' + a, {}))); }
+setInterval(async () => render(await api('/api/state')), 400);
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="row" style="align-items:center">
+  <div class="grow">
+    <div class="note" style="color:#B45309;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Indian Sign Language · two-way</div>
+    <h1 style="margin-top:10px">Sign to your webcam. Get a proper sentence, written and spoken.</h1>
+    <p class="muted" style="font-size:17px;max-width:560px">SignConnect tracks 21 points on each hand plus your shoulders, elbows and wrists, and recognises only the ISL signs your team has recorded. It turns them into a grammatically correct English sentence and reads it aloud. To learn a sign, use the official ISL portal.</p>
+    <div class="btns">
+      <a class="btn primary" href="/practice">Open camera</a>
+      <a class="btn" href="{{ portal }}" target="_blank" rel="noopener">Learn ISL on indiansignlanguage.org ↗</a>
+    </div>
+  </div>
+  <div class="grow"><img class="cam" src="/video_feed" alt="Live webcam with tracked hands and arms"></div>
+</div>
+<div class="cards">
+  <div class="card"><h3>Recognises ISL only</h3><p class="muted">Trained only on ISL signs you record. Anything else shows “not recognised”.</p></div>
+  <div class="card"><h3>Proper sentences</h3><p class="muted">I GO SCHOOL becomes “I am going to school.” before it is spoken.</p></div>
+  <div class="card"><h3>Text or speech to sign</h3><p class="muted">Type, talk or upload audio; it is put in ISL order and your recorded clips play.</p></div>
+  <div class="card"><h3>Asks when unsure</h3><p class="muted">Between two close signs it asks you, then remembers your answer.</p></div>
+</div>
+{% endblock %}
